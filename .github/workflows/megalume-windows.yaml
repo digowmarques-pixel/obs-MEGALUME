@@ -10,6 +10,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# One build per branch at a time: a newer push cancels the older build, so
+# an older build can never finish last and publish over a newer one
+concurrency:
+  group: megalume-windows-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   windows-build:
     name: Windows x64 🪟
