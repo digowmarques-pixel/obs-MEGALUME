@@ -36,6 +36,21 @@ jobs:
           echo "hash=${GITHUB_SHA::9}" >> "$GITHUB_OUTPUT"
         id: version
 
+      # OBS 33.0.3 builds with the MSVC 14.44 toolset, whose ATL headers the
+      # runner does not have; same step as upstream's build-obs action
+      - name: Install MSVC 14.44 ATL 🧰
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+          $argList = "modify --installPath `"$vsPath`" --add Microsoft.VisualStudio.Component.VC.14.44.17.14.ATL --quiet --norestart --nocache"
+          $proc = Start-Process -FilePath $installer -ArgumentList $argList -Wait -PassThru
+          # 3010 is success that wants a reboot
+          if ($proc.ExitCode -notin 0, 3010) { throw "bad exit code: $($proc.ExitCode)" }
+          if (-not (Test-Path -Path "$vsPath\VC\Tools\MSVC\14.44*\atlmfc\include\atlbase.h")) {
+            throw "ATL header not found"
+          }
+
       - name: Build OBS Studio 🧱
         run: |
           .github/scripts/Build-Windows.ps1 -Target x64 -Configuration RelWithDebInfo *>&1 |
