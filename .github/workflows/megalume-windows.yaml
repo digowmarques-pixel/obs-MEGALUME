@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           # The fork carries no upstream tags, and the build takes its version from git describe
-          git tag -f 33.0.0-megalume
+          git tag -f 33.0.3-megalume
           echo "hash=${GITHUB_SHA::9}" >> "$GITHUB_OUTPUT"
         id: version
 
